@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🎯 Aventura Matemática: Ecuaciones Divertidas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 25%, #a1c4fd 50%, #c2e9fb 75%, #fbc2eb 100%);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .contenedor {
+    background: white;
+    border-radius: 30px;
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    text-align: center;
+    border: 5px dashed #ff6b9d;
+    animation: aparecer 0.8s ease;
+  }
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  h1 {
+    color: #ff6b9d;
+    font-size: 2.2em;
+    margin-bottom: 15px;
+    text-shadow: 3px 3px 0 #ffd93d;
+  }
+
+  h2 {
+    color: #6c5ce7;
+    font-size: 1.5em;
+    margin-bottom: 20px;
+  }
+
+  .emoji-grande {
+    font-size: 4em;
+    margin: 15px 0;
+    animation: saltar 2s infinite;
+  }
+
+  @keyframes saltar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 80%;
+    padding: 15px;
+    font-size: 1.3em;
+    border: 3px solid #6c5ce7;
+    border-radius: 15px;
+    text-align: center;
+    margin: 15px 0;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  input:focus {
+    border-color: #ff6b9d;
+    box-shadow: 0 0 15px rgba(255,107,157,0.5);
+    transform: scale(1.05);
+  }
+
+  button {
+    background: linear-gradient(135deg, #ff6b9d, #ffd93d);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.3em;
+    border-radius: 25px;
+    cursor: pointer;
+    margin: 10px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  }
+
+  button:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  button:active { transform: translateY(0); }
+
+  .ejercicio {
+    background: linear-gradient(135deg, #a8edea, #fed6e3);
+    padding: 30px;
+    border-radius: 20px;
+    margin: 20px 0;
+    border: 4px solid #6c5ce7;
+  }
+
+  .ecuacion {
+    font-size: 2.5em;
+    color: #2d3436;
+    margin: 20px 0;
+    font-weight: bold;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    border: 3px dotted #ff6b9d;
+  }
+
+  .barra-progreso {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    padding: 10px;
+    background: #f1f2f6;
+    border-radius: 15px;
+  }
+
+  .paso {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #dfe6e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s;
+  }
+
+  .paso.activo { background: #ff6b9d; transform: scale(1.2); }
+  .paso.completado { background: #00b894; }
+
+  .mensaje {
+    font-size: 1.3em;
+    margin: 15px 0;
+    padding: 15px;
+    border-radius: 15px;
+    font-weight: bold;
+    animation: aparecer 0.5s;
+  }
+
+  .correcto { background: #d4edda; color: #155724; border: 2px solid #00b894; }
+  .incorrecto { background: #f8d7da; color: #721c24; border: 2px solid #ff6b6b; }
+
+  .puntuacion-final {
+    font-size: 3em;
+    color: #6c5ce7;
+    margin: 20px 0;
+    font-weight: bold;
+  }
+
+  .estrella {
+    display: inline-block;
+    font-size: 2em;
+    margin: 0 5px;
+    animation: girar 2s infinite;
+  }
+
+  @keyframes girar {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(20deg); }
+  }
+
+  .oculto { display: none; }
+
+  p { font-size: 1.2em; color: #2d3436; margin: 10px 0; }
+
+  .instruccion {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 15px;
+    border-left: 5px solid #ffd93d;
+    margin: 15px 0;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+  <!-- PANTALLA DE BIENVENIDA -->
+  <div id="pantalla-bienvenida">
+    <div class="emoji-grande">🎓🧮✨</div>
+    <h1>¡Aventura Matemática!</h1>
+    <h2>Ecuaciones Divertidas</h2>
+    <p>¡Hola pequeño explorador! 🌟</p>
+    <p>Vamos a resolver ecuaciones juntos.</p>
+    <div class="instruccion">
+      <strong>📝 ¿Cómo jugar?</strong><br>
+      • Te daremos 5 ejercicios divertidos.<br>
+      • Escribe el valor de la letra <strong>x</strong>.<br>
+      • ¡Gana estrellas por cada respuesta correcta! ⭐
+    </div>
+    <p><strong>¿Cuál es tu nombre?</strong></p>
+    <input type="text" id="nombre" placeholder="Escribe tu nombre aquí..." maxlength="20">
+    <br>
+    <button onclick="iniciarJuego()">🚀 ¡Comenzar Aventura!</button>
+  </div>
+
+  <!-- PANTALLA DE EJERCICIOS -->
+  <div id="pantalla-juego" class="oculto">
+    <h2 id="saludo-jugador"></h2>
+    <div class="barra-progreso" id="barra-progreso"></div>
+    <div class="ejercicio">
+      <div class="emoji-grande" id="emoji-ejercicio">🤔</div>
+      <p><strong>Ejercicio <span id="num-ejercicio"></span> de 5</strong></p>
+      <p>Encuentra el valor de <strong style="color:#ff6b9d; font-size:1.3em;">x</strong></p>
+      <div class="ecuacion" id="ecuacion"></div>
+      <input type="number" id="respuesta" placeholder="x = ?">
+      <br>
+      <button onclick="verificarRespuesta()">✅ Comprobar</button>
+    </div>
+    <div id="mensaje-feedback"></div>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div id="pantalla-final" class="oculto">
+    <div class="emoji-grande">🏆🎉🌟</div>
+    <h1>¡Aventura Terminada!</h1>
+    <p id="mensaje-final"></p>
+    <div class="puntuacion-final" id="puntuacion"></div>
+    <div id="estrellas"></div>
+    <p id="detalle-final"></p>
+    <button onclick="reiniciar()">🔄 Jugar de Nuevo</button>
+  </div>
+
+</div>
+
+<script>
+  // Base de datos de ejercicios (dificultad progresiva)
+  const ejercicios = [
+    { ecuacion: "x + 3 = 7",   respuesta: 4,  pista: "¿Qué número sumado con 3 da 7?" },
+    { ecuacion: "5 + x = 12",  respuesta: 7,  pista: "¿Qué número sumado con 5 da 12?" },
+    { ecuacion: "x − 4 = 6",   respuesta: 10, pista: "¿De qué número restamos 4 para obtener 6?" },
+    { ecuacion: "2x = 10",     respuesta: 5,  pista: "¿Qué número multiplicado por 2 da 10?" },
+    { ecuacion: "3x + 2 = 14", respuesta: 4,  pista: "Piensa: 3 veces x, más 2, es igual a 14" }
+  ];
+
+  const emojis = ["🐶", "🦊", "🐼", "🦁", "🐸"];
+  const mensajesExito = [
+    "¡Excelente! 🌟", "¡Muy bien! 🎉", "¡Genial! 💪",
+    "¡Increíble! 🚀", "¡Eres un crack! ⭐"
+  ];
+  const mensajesError = [
+    "¡Casi! Intenta de nuevo 💪", "No te rindas 🌈",
+    "Sigue intentando 🎯", "¡Tú puedes! 💫", "Un poquito más 🌟"
+  ];
+
+  let nombreJugador = "";
+  let ejercicioActual = 0;
+  let puntuacion = 0;
+  let intentosPorEjercicio = 0;
+
+  function iniciarJuego() {
+    const nombre = document.getElementById("nombre").value.trim();
+    if (nombre === "") {
+      alert("¡Escribe tu nombre para comenzar la aventura! 😊");
+      return;
+    }
+    nombreJugador = nombre;
+    document.getElementById("pantalla-bienvenida").classList.add("oculto");
+    document.getElementById("pantalla-juego").classList.remove("oculto");
+    document.getElementById("saludo-jugador").textContent = `¡Hola ${nombreJugador}! 🌟`;
+    construirBarraProgreso();
+    mostrarEjercicio();
+  }
+
+  function construirBarraProgreso() {
+    const barra = document.getElementById("barra-progreso");
+    barra.innerHTML = "";
+    for (let i = 0; i < 5; i++) {
+      const paso = document.createElement("div");
+      paso.className = "paso";
+      paso.id = `paso-${i}`;
+      paso.textContent = i + 1;
+      barra.appendChild(paso);
+    }
+  }
+
+  function mostrarEjercicio() {
+    if (ejercicioActual >= ejercicios.length) {
+      mostrarPantallaFinal();
+      return;
+    }
+    const ej = ejercicios[ejercicioActual];
+    document.getElementById("num-ejercicio").textContent = ejercicioActual + 1;
+    document.getElementById("ecuacion").textContent = ej.ecuacion;
+    document.getElementById("emoji-ejercicio").textContent = emojis[ejercicioActual];
+    document.getElementById("respuesta").value = "";
+    document.getElementById("mensaje-feedback").innerHTML = "";
+    document.getElementById("respuesta").focus();
+    intentosPorEjercicio = 0;
+
+    // Actualizar barra de progreso
+    for (let i = 0; i < 5; i++) {
+      const paso = document.getElementById(`paso-${i}`);
+      paso.classList.remove("activo");
+      if (i < ejercicioActual) paso.classList.add("completado");
+      if (i === ejercicioActual) paso.classList.add("activo");
+    }
+  }
+
+  function verificarRespuesta() {
+    const input = document.getElementById("respuesta");
+    const valor = parseInt(input.value);
+    const ej = ejercicios[ejercicioActual];
+    const feedback = document.getElementById("mensaje-feedback");
+
+    if (isNaN(valor)) {
+      alert("¡Escribe un número! 🔢");
+      return;
+    }
+
+    intentosPorEjercicio++;
+
+    if (valor === ej.respuesta) {
+      // Respuesta correcta
+      const puntos = intentosPorEjercicio === 1 ? 2 : 1;
+      puntuacion += puntos;
+      feedback.innerHTML = `<div class="mensaje correcto">${mensajesExito[ejercicioActual]} La respuesta es x = ${ej.respuesta} ${puntos === 2 ? "(+2 puntos ⭐⭐)" : "(+1 punto ⭐)"}</div>`;
+      setTimeout(() => {
+        ejercicioActual++;
+        mostrarEjercicio();
+      }, 2200);
+    } else {
+      // Respuesta incorrecta
+      let mensajeExtra = "";
+      if (intentosPorEjercicio >= 2) {
+        mensajeExtra = `<br><em>Pista: ${ej.pista}</em>`;
+      }
+      if (intentosPorEjercicio >= 3) {
+        // Después de 3 intentos, mostrar la respuesta y avanzar
+        feedback.innerHTML = `<div class="mensaje incorrecto">La respuesta correcta era x = ${ej.respuesta}. ¡No te preocupes, sigue aprendiendo! 🌈</div>`;
+        setTimeout(() => {
+          ejercicioActual++;
+          mostrarEjercicio();
+        }, 2800);
+      } else {
+        feedback.innerHTML = `<div class="mensaje incorrecto">${mensajesError[ejercicioActual]} Inténtalo otra vez${mensajeExtra}</div>`;
+        input.value = "";
+        input.focus();
+      }
+    }
+  }
+
+  function mostrarPantallaFinal() {
+    document.getElementById("pantalla-juego").classList.add("oculto");
+    document.getElementById("pantalla-final").classList.remove("oculto");
+
+    let mensaje, estrellasHTML;
+    if (puntuacion >= 9) {
+      mensaje = `¡FELICITACIONES ${nombreJugador.toUpperCase()}! 🏆 ¡Eres un GENIO de las matemáticas!`;
+      estrellasHTML = "⭐⭐⭐⭐⭐";
+    } else if (puntuacion >= 7) {
+      mensaje = `¡MUY BIEN ${nombreJugador.toUpperCase()}! 🎉 ¡Excelente trabajo!`;
+      estrellasHTML = "⭐⭐⭐⭐";
+    } else if (puntuacion >= 5) {
+      mensaje = `¡BUEN TRABAJO ${nombreJugador.toUpperCase()}! 🌟 ¡Sigue practicando!`;
+      estrellasHTML = "⭐⭐⭐";
+    } else if (puntuacion >= 3) {
+      mensaje = `¡Buen esfuerzo ${nombreJugador.toUpperCase()}! 💪 ¡Puedes mejorar!`;
+      estrellasHTML = "⭐⭐";
+    } else {
+      mensaje = `¡No te rindas ${nombreJugador.toUpperCase()}! 🌈 ¡Practica más y lo lograrás!`;
+      estrellasHTML = "⭐";
+    }
+
+    document.getElementById("mensaje-final").textContent = mensaje;
+    document.getElementById("puntuacion").textContent = `${puntuacion} / 10 puntos`;
+    document.getElementById("estrellas").innerHTML = `<div>${estrellasHTML.split("").map(e => `<span class="estrella">${e}</span>`).join("")}</div>`;
+    document.getElementById("detalle-final").textContent = "Recuerda: la 'x' es un número misterioso que debemos descubrir. ¡Tú puedes! 🔍";
+  }
+
+  function reiniciar() {
+    ejercicioActual = 0;
+    puntuacion = 0;
+    document.getElementById("pantalla-final").classList.add("oculto");
+    document.getElementById("pantalla-bienvenida").classList.remove("oculto");
+    document.getElementById("nombre").value = "";
+  }
+
+  // Permitir enviar respuesta con la tecla Enter
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      if (!document.getElementById("pantalla-juego").classList.contains("oculto")) {
+        verificarRespuesta();
+      } else if (!document.getElementById("pantalla-bienvenida").classList.contains("oculto")) {
+        iniciarJuego();
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
